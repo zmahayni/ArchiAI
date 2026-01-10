@@ -16,7 +16,7 @@ All processing happens locally using Ollama for LLM inference and PostgreSQL wit
 2. **PostgreSQL** (v14 or higher with pgvector extension)
 3. **Ollama** installed and running locally
    - Install from: https://ollama.ai
-   - Pull the default model: `ollama pull llama3.3:70b`
+   - Pull the default model: `ollama pull llama3.1:8b`
    - Pull the embedding model: `ollama pull nomic-embed-text`
 
 ## Setup
@@ -40,7 +40,7 @@ Edit `.env.local` with your local database URL and preferences:
 ```env
 DATABASE_URL=postgresql://localhost:5432/archiai
 OLLAMA_BASE_URL=http://localhost:11434
-OLLAMA_MODEL=llama3.3:70b
+OLLAMA_MODEL=llama3.1:8b
 EMBEDDING_MODEL=nomic-embed-text
 ```
 
@@ -97,7 +97,7 @@ Open [http://localhost:3000](http://localhost:3000) in your browser.
 ### Tech Stack
 - **Frontend**: Next.js 14 (App Router, TypeScript, React)
 - **Backend**: Next.js API Routes + server/ directory
-- **LLM**: Ollama (local inference, default: LLaMA 3.3 70B)
+- **LLM**: Ollama (local inference, default: LLaMA 3.1 8B)
 - **RAG**: PostgreSQL + pgvector
 - **Diagrams**: PlantUML
 
@@ -125,16 +125,10 @@ archiai/
 ## Key Principles
 
 - **Local-only**: No external API calls, no cloud services
-- **Portfolio project**: Optimized for demonstration, not production
 - **Two modes only**: Tutor and Design
 - **Retrieval-first**: RAG happens before LLM generation
 - **JSON outputs**: All LLM responses validated with Zod schemas
 - **Thin API routes**: Business logic lives in `server/services/`
-
-## Documentation
-
-- Full PRD: `docs/ArchiAI_PRD.md`
-- Claude Code guidance: `CLAUDE.md`
 
 ## License
 

@@ -1,12 +1,20 @@
 #!/usr/bin/env tsx
+import { config as dotenvConfig } from 'dotenv'
 import { readFileSync } from 'fs'
 import { join } from 'path'
-import { getPool, closePool } from '../server/db/connection'
+import { Pool } from 'pg'
+
+// Load .env.local
+dotenvConfig({ path: join(__dirname, '../.env.local') })
 
 async function runMigration() {
   console.log('Running database migration...')
 
-  const pool = getPool()
+  // Create pool directly without using config module
+  const pool = new Pool({
+    connectionString: process.env.DATABASE_URL,
+  })
+
   const migrationPath = join(__dirname, '../server/db/migrations/001_initial.sql')
   const migrationSQL = readFileSync(migrationPath, 'utf-8')
 
@@ -17,7 +25,7 @@ async function runMigration() {
     console.error('✗ Migration failed:', error)
     process.exit(1)
   } finally {
-    await closePool()
+    await pool.end()
   }
 }
 

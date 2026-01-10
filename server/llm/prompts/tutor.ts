@@ -38,10 +38,12 @@ REQUIRED JSON SCHEMA:
     "tradeoffDiscussion": string
   },
   "followUpQuestions": string[],  // max 3
-  "exampleSolution": string,
-  "diagramPlantUml": string,
+  "exampleSolution": string,  // A markdown-formatted prose description of an improved reference architecture (NOT an object)
+  "diagramPlantUml": string,  // PlantUML code as a single string
   "referencesUsed": string[]
 }
+
+IMPORTANT: "exampleSolution" must be a single string containing markdown text, NOT a nested object.
 
 Return ONLY the JSON, nothing else.
 `.trim()

@@ -10,9 +10,24 @@ CRITICAL OUTPUT RULES:
 `.trim()
 
 export const DIAGRAM_CONVENTIONS = `
-PlantUML CONVENTIONS:
+PlantUML SYNTAX RULES (CRITICAL - MUST FOLLOW EXACTLY):
 - Use @startuml and @enduml
-- Node IDs: short readable snake_case (e.g., api_gateway, feed_service)
-- Diagram title format: "Example Reference Architecture — <Problem Name>"
-- Keep diagrams focused and readable
+- ALWAYS use component diagram syntax with square brackets
+- Component names with spaces MUST use square brackets: [API Gateway]
+- For arrows: use -> or --> only, NEVER use ->>
+- DO NOT use if/then/else/endif
+- Keep it simple: 5-8 components maximum
+- Title MUST use the actual system name (e.g., "URL Shortener", "Chat System")
+
+EXAMPLE FORMAT (replace "URL Shortener" with your actual system name):
+@startuml
+title Example Reference Architecture — URL Shortener
+
+[Client] -> [Load Balancer] : request
+[Load Balancer] -> [API Gateway] : route
+[API Gateway] -> [App Server] : process
+[App Server] -> [Cache] : check
+[App Server] -> [Database] : query
+
+@enduml
 `.trim()

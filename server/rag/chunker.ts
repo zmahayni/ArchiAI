@@ -1,11 +1,13 @@
-import type { DocumentChunk, DocumentMetadata } from '../types'
+import type { DocumentChunk, DocumentType } from '../types'
 
 const MAX_CHUNK_SIZE = 1000 // characters
 const OVERLAP = 200 // characters
 
 export function chunkDocument(
   content: string,
-  metadata: DocumentMetadata
+  type: DocumentType,
+  source: string,
+  tags: string[] = []
 ): DocumentChunk[] {
   const chunks: DocumentChunk[] = []
 
@@ -18,9 +20,11 @@ export function chunkDocument(
     const chunkContent = content.slice(start, end)
 
     chunks.push({
-      id: `${metadata.source}_${chunkId}`,
+      id: `${source}_${chunkId}`,
       content: chunkContent,
-      metadata,
+      type,
+      tags,
+      source,
     })
 
     chunkId++

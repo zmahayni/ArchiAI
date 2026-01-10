@@ -19,13 +19,13 @@ export async function retrieveTopK(
   let paramIndex = 3
 
   if (filters?.types && filters.types.length > 0) {
-    conditions.push(`metadata->>'type' = ANY($${paramIndex})`)
+    conditions.push(`type = ANY($${paramIndex})`)
     params.push(filters.types)
     paramIndex++
   }
 
   if (filters?.tags && filters.tags.length > 0) {
-    conditions.push(`metadata->'tags' ?| $${paramIndex}`)
+    conditions.push(`tags && $${paramIndex}`)
     params.push(filters.tags)
     paramIndex++
   }
@@ -35,7 +35,9 @@ export async function retrieveTopK(
   const query_sql = `
     SELECT
       content,
-      metadata,
+      type,
+      tags,
+      source,
       1 - (embedding <=> $1::vector) as similarity
     FROM documents
     ${whereClause}
@@ -47,7 +49,9 @@ export async function retrieveTopK(
 
   return result.rows.map(row => ({
     content: row.content,
-    metadata: row.metadata,
+    type: row.type,
+    tags: row.tags || [],
+    source: row.source,
     similarity: row.similarity,
   }))
 }

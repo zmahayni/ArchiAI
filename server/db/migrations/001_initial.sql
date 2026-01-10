@@ -5,8 +5,10 @@ CREATE EXTENSION IF NOT EXISTS vector;
 CREATE TABLE IF NOT EXISTS documents (
   id SERIAL PRIMARY KEY,
   content TEXT NOT NULL,
-  embedding vector(768),  -- Dimension depends on embedding model
-  metadata JSONB NOT NULL,
+  embedding vector(768),  -- Dimension for nomic-embed-text
+  type TEXT NOT NULL,
+  tags TEXT[],
+  source TEXT NOT NULL,
   created_at TIMESTAMP DEFAULT NOW()
 );
 
@@ -17,8 +19,5 @@ CREATE INDEX IF NOT EXISTS documents_embedding_idx
   WITH (lists = 100);
 
 -- Index for metadata filtering
-CREATE INDEX IF NOT EXISTS documents_metadata_type_idx
-  ON documents ((metadata->>'type'));
-
-CREATE INDEX IF NOT EXISTS documents_metadata_tags_idx
-  ON documents USING gin ((metadata->'tags'));
+CREATE INDEX IF NOT EXISTS documents_type_idx ON documents (type);
+CREATE INDEX IF NOT EXISTS documents_tags_idx ON documents USING gin (tags);

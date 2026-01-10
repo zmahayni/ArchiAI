@@ -5,9 +5,9 @@ export async function insertDocument(chunk: DocumentChunk): Promise<void> {
   const pool = getPool()
 
   await pool.query(
-    `INSERT INTO documents (content, embedding, metadata)
-     VALUES ($1, $2, $3)`,
-    [chunk.content, JSON.stringify(chunk.embedding), chunk.metadata]
+    `INSERT INTO documents (content, embedding, type, tags, source)
+     VALUES ($1, $2, $3, $4, $5)`,
+    [chunk.content, JSON.stringify(chunk.embedding), chunk.type, chunk.tags, chunk.source]
   )
 }
 
@@ -20,9 +20,9 @@ export async function insertDocuments(chunks: DocumentChunk[]): Promise<void> {
 
     for (const chunk of chunks) {
       await client.query(
-        `INSERT INTO documents (content, embedding, metadata)
-         VALUES ($1, $2, $3)`,
-        [chunk.content, JSON.stringify(chunk.embedding), chunk.metadata]
+        `INSERT INTO documents (content, embedding, type, tags, source)
+         VALUES ($1, $2, $3, $4, $5)`,
+        [chunk.content, JSON.stringify(chunk.embedding), chunk.type, chunk.tags, chunk.source]
       )
     }
 

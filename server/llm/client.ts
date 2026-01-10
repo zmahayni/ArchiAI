@@ -10,13 +10,14 @@ export function getOllamaClient(): Ollama {
   return ollamaClient
 }
 
-export async function generateCompletion(prompt: string): Promise<string> {
+export async function generateCompletion(prompt: string, options?: { format?: 'json' }): Promise<string> {
   const client = getOllamaClient()
 
   const response = await client.generate({
     model: config.OLLAMA_MODEL,
     prompt,
     stream: false,
+    format: options?.format,
   })
 
   return response.response

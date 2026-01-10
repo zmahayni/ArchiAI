@@ -1,11 +1,27 @@
 #!/usr/bin/env tsx
+import { config as dotenvConfig } from 'dotenv'
 import { readdirSync, readFileSync } from 'fs'
 import { join } from 'path'
+import { Pool } from 'pg'
+import { Ollama } from 'ollama'
+
+// Load .env.local FIRST
+dotenvConfig({ path: join(__dirname, '../.env.local') })
+
+// Import only modules that don't depend on config
 import { chunkDocument } from '../server/rag/chunker'
-import { embedDocumentChunk } from '../server/rag/embedder'
-import { insertDocuments } from '../server/db/queries/documents'
-import { closePool } from '../server/db/connection'
-import type { DocumentChunk, DocumentMetadata } from '../server/types'
+import type { DocumentChunk } from '../server/types'
+
+// Create Ollama client directly
+const ollama = new Ollama({ host: process.env.OLLAMA_BASE_URL || 'http://localhost:11434' })
+
+async function embedDocumentChunk(content: string): Promise<number[]> {
+  const response = await ollama.embeddings({
+    model: process.env.EMBEDDING_MODEL || 'nomic-embed-text',
+    prompt: content,
+  })
+  return response.embedding
+}
 
 async function ingestData() {
   console.log('Starting data ingestion...')
@@ -14,10 +30,15 @@ async function ingestData() {
   const chunks: DocumentChunk[] = []
 
   // Process each document type directory
-  const types = ['patterns', 'reference_designs', 'real_world', 'diagram_templates']
+  const typeMap: Record<string, any> = {
+    'patterns': 'pattern',
+    'reference_designs': 'real_world',
+    'real_world': 'real_world',
+    'diagram_templates': 'diagram',
+  }
 
-  for (const type of types) {
-    const typeDir = join(sourcesDir, type)
+  for (const [dirName, docType] of Object.entries(typeMap)) {
+    const typeDir = join(sourcesDir, dirName)
 
     try {
       const files = readdirSync(typeDir).filter(f => f.endsWith('.md') || f.endsWith('.txt'))
@@ -26,20 +47,13 @@ async function ingestData() {
         const filePath = join(typeDir, file)
         const content = readFileSync(filePath, 'utf-8')
 
-        const metadata: DocumentMetadata = {
-          type: type === 'diagram_templates' ? 'diagram' : type.slice(0, -1) as any,
-          tags: [],
-          source: file,
-          difficulty: null,
-        }
-
-        const documentChunks = chunkDocument(content, metadata)
+        const documentChunks = chunkDocument(content, docType, file, [])
         chunks.push(...documentChunks)
       }
 
-      console.log(`✓ Processed ${files.length} files from ${type}`)
+      console.log(`✓ Processed ${files.length} files from ${dirName}`)
     } catch (error) {
-      console.log(`- No files in ${type}`)
+      console.log(`- No files in ${dirName}`)
     }
   }
 
@@ -59,12 +73,35 @@ async function ingestData() {
 
   // Insert into database
   console.log('Inserting chunks into database...')
-  await insertDocuments(chunks)
-  console.log(`✓ Inserted ${chunks.length} chunks into database\n`)
+
+  const pool = new Pool({
+    connectionString: process.env.DATABASE_URL,
+  })
+
+  const client = await pool.connect()
+
+  try {
+    await client.query('BEGIN')
+
+    for (const chunk of chunks) {
+      await client.query(
+        `INSERT INTO documents (content, embedding, type, tags, source)
+         VALUES ($1, $2, $3, $4, $5)`,
+        [chunk.content, JSON.stringify(chunk.embedding), chunk.type, chunk.tags, chunk.source]
+      )
+    }
+
+    await client.query('COMMIT')
+    console.log(`✓ Inserted ${chunks.length} chunks into database\n`)
+  } catch (error) {
+    await client.query('ROLLBACK')
+    throw error
+  } finally {
+    client.release()
+    await pool.end()
+  }
 
   console.log('Data ingestion completed successfully!')
-
-  await closePool()
 }
 
 ingestData().catch(error => {

@@ -1,7 +1,7 @@
 # ArchiAI — Product Requirements Document (PRD)
 
 ## Product Overview
-ArchiAI is a **local, portfolio-focused System Design Intelligence Platform** that helps users prepare for system design interviews by generating high-quality qualitative feedback and example reference architectures. The app has **two modes**: **Tutor Mode**, where the app provides a full system design question, the user submits an answer, and ArchiAI retrieves relevant patterns/references before producing structured feedback, follow-up questions, and an example improved solution with a **PlantUML diagram**; and **Design Mode**, where the user provides a system design problem and ArchiAI retrieves relevant patterns and real-world references to synthesize a coherent reference architecture explanation plus an example PlantUML diagram. ArchiAI is implemented with **Next.js (TypeScript)** for the UI, **Ollama** for local inference (default model: **LLaMA 3.3 70B**, swappable), and **PostgreSQL + pgvector** for the local RAG knowledge base.
+ArchiAI is a **local, portfolio-focused System Design Intelligence Platform** that helps users prepare for system design interviews by generating high-quality qualitative feedback and example reference architectures. The app has **two modes**: **Tutor Mode**, where the app provides a full system design question, the user submits an answer, and ArchiAI retrieves relevant patterns/references before producing structured feedback, follow-up questions, and an example improved solution with a **PlantUML diagram**; and **Design Mode**, where the user provides a system design problem and ArchiAI retrieves relevant patterns and real-world references to synthesize a coherent reference architecture explanation plus an example PlantUML diagram. ArchiAI is implemented with **Next.js (TypeScript)** for the UI, **Ollama** for local inference (default model: **LLaMA 3.1 8B**, swappable), and **PostgreSQL + pgvector** for the local RAG knowledge base.
 
 ---
 
@@ -334,7 +334,7 @@ Backend is local-only and modular. It orchestrates RAG retrieval, calls the loca
 
 2. **LLM Layer (Ollama)**
    - Local inference via HTTP.
-   - Default: **LLaMA 3.3 70B** (swappable in config).
+   - Default: **LLaMA 3.1 8B** (swappable in config).
    - Only `server/llm/client.ts` talks to Ollama.
 
 3. **RAG Layer (Postgres + pgvector)**
